@@ -262,4 +262,5 @@ sealed interface ActiveModal {
     data object Stats : ActiveModal
     data object Customize : ActiveModal
     data object Settings : ActiveModal
+    data object Oracle : ActiveModal
 }

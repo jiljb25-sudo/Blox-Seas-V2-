@@ -36,12 +36,15 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.ai.PirateOracleViewModel
 import com.example.data.ActiveModal
 import com.example.engine.PirateRenderer
 import com.example.ui.components.CustomizeModal
 import com.example.ui.components.GameHud
 import com.example.ui.components.InventoryModal
 import com.example.ui.components.NpcDialogModal
+import com.example.ui.components.OracleModal
 import com.example.ui.components.SettingsModal
 import com.example.ui.components.StatsModal
 import com.example.ui.theme.OceanAbyss
@@ -58,6 +61,10 @@ fun GameScreen(
     val activeModal by viewModel.activeModal.collectAsStateWithLifecycle()
     val banner by viewModel.bannerAlert.collectAsStateWithLifecycle()
     val cloudSyncStatus by viewModel.cloudSyncStatus.collectAsStateWithLifecycle()
+    val oracleViewModel: PirateOracleViewModel = viewModel()
+    val oracleMessages by oracleViewModel.messages.collectAsStateWithLifecycle()
+    val oracleChatState by oracleViewModel.chatState.collectAsStateWithLifecycle()
+    val oraclePlanState by oracleViewModel.planState.collectAsStateWithLifecycle()
 
     if (!isLoaded) {
         Box(
@@ -288,6 +295,16 @@ fun GameScreen(
                     viewModel.closeModal()
                     onSignOut()
                 }
+            )
+            ActiveModal.Oracle -> OracleModal(
+                snapshot = snapshot,
+                messages = oracleMessages,
+                chatState = oracleChatState,
+                planState = oraclePlanState,
+                onAskOracle = { question -> oracleViewModel.askOracle(question, snapshot) },
+                onGeneratePlan = { oracleViewModel.generateStrategyPlan(snapshot) },
+                onClearChatError = { oracleViewModel.clearChatError() },
+                onDismiss = { viewModel.closeModal() }
             )
             ActiveModal.None -> Unit
         }

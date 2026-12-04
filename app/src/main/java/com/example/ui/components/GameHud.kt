@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Backpack
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.DirectionsBoat
@@ -346,6 +347,12 @@ fun GameHud(
                 modifier = Modifier.align(Alignment.TopEnd)
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    HudMenuButton(
+                        icon = Icons.Default.AutoAwesome,
+                        label = if (isCompact) "" else "Oracle",
+                        tag = "oracle_button",
+                        onClick = { onOpenModal(ActiveModal.Oracle) }
+                    )
                     HudMenuButton(
                         icon = Icons.Default.Backpack,
                         label = if (isCompact) "" else "Bag",
