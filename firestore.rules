@@ -1,0 +1,136 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny all reads and writes by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidStringList(val, maxItems) {
+      return val is list &&
+             val.size() <= maxItems &&
+             (val.size() == 0 || (val[0] is string && val[0].size() <= 64));
+    }
+
+    function isValidCloudPlayerSave(data, expectedUid) {
+      return data.userId is string &&
+             data.userId == expectedUid &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 40 &&
+             data.level is int && data.level >= 1 && data.level <= 5000 &&
+             data.xp is int && data.xp >= 0 &&
+             data.beli is int && data.beli >= 0 &&
+             data.health is number && data.health >= 0 &&
+             data.energy is number && data.energy >= 0 &&
+             data.statPoints is int && data.statPoints >= 0 &&
+             data.meleeStat is int && data.meleeStat >= 1 &&
+             data.defenseStat is int && data.defenseStat >= 1 &&
+             data.swordStat is int && data.swordStat >= 1 &&
+             data.fruitStat is int && data.fruitStat >= 1 &&
+             isValidStringList(data.ownedFruits, 20) &&
+             (!('equippedFruitId' in data) || (data.equippedFruitId is string && data.equippedFruitId.size() <= 64)) &&
+             isValidStringList(data.ownedSwords, 20) &&
+             (!('equippedSwordId' in data) || (data.equippedSwordId is string && data.equippedSwordId.size() <= 64)) &&
+             isValidStringList(data.ownedStyles, 20) &&
+             data.equippedStyleId is string && data.equippedStyleId.size() >= 1 && data.equippedStyleId.size() <= 64 &&
+             isValidStringList(data.ownedBoats, 20) &&
+             (!('activeBoatId' in data) || (data.activeBoatId is string && data.activeBoatId.size() <= 64)) &&
+             (!('activeQuestId' in data) || (data.activeQuestId is string && data.activeQuestId.size() <= 64)) &&
+             data.activeQuestProgress is int && data.activeQuestProgress >= 0 &&
+             data.posX is number && data.posX >= -500 && data.posX <= 500 &&
+             data.posY is number && data.posY >= -50 && data.posY <= 200 &&
+             data.posZ is number && data.posZ >= -500 && data.posZ <= 500 &&
+             data.yawDeg is number && data.yawDeg >= -720 && data.yawDeg <= 720 &&
+             data.skinColorArgb is int &&
+             data.hairStyleName is string && data.hairStyleName.size() >= 1 && data.hairStyleName.size() <= 32 &&
+             data.hairColorArgb is int &&
+             data.coatColorArgb is int &&
+             data.pantsColorArgb is int &&
+             data.graphicsQualityName in ['LOW', 'MEDIUM', 'HIGH'] &&
+             data.cameraSensitivity is number && data.cameraSensitivity >= 0.2 && data.cameraSensitivity <= 3.0 &&
+             data.invertY is bool &&
+             data.showFps is bool;
+    }
+
+    match /players/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow list: if false;
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       incoming().keys().hasAll([
+                         'userId', 'displayName', 'level', 'xp', 'beli',
+                         'health', 'energy', 'statPoints',
+                         'meleeStat', 'defenseStat', 'swordStat', 'fruitStat',
+                         'ownedFruits', 'ownedSwords', 'ownedStyles', 'equippedStyleId',
+                         'ownedBoats', 'activeQuestProgress',
+                         'posX', 'posY', 'posZ', 'yawDeg',
+                         'skinColorArgb', 'hairStyleName', 'hairColorArgb',
+                         'coatColorArgb', 'pantsColorArgb',
+                         'graphicsQualityName', 'cameraSensitivity', 'invertY', 'showFps',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'displayName', 'level', 'xp', 'beli',
+                         'health', 'energy', 'statPoints',
+                         'meleeStat', 'defenseStat', 'swordStat', 'fruitStat',
+                         'ownedFruits', 'equippedFruitId',
+                         'ownedSwords', 'equippedSwordId',
+                         'ownedStyles', 'equippedStyleId',
+                         'ownedBoats', 'activeBoatId',
+                         'activeQuestId', 'activeQuestProgress',
+                         'posX', 'posY', 'posZ', 'yawDeg',
+                         'skinColorArgb', 'hairStyleName', 'hairColorArgb',
+                         'coatColorArgb', 'pantsColorArgb',
+                         'graphicsQualityName', 'cameraSensitivity', 'invertY', 'showFps',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidCloudPlayerSave(incoming(), userId);
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       isValidCloudPlayerSave(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'displayName', 'level', 'xp', 'beli',
+                         'health', 'energy', 'statPoints',
+                         'meleeStat', 'defenseStat', 'swordStat', 'fruitStat',
+                         'ownedFruits', 'equippedFruitId',
+                         'ownedSwords', 'equippedSwordId',
+                         'ownedStyles', 'equippedStyleId',
+                         'ownedBoats', 'activeBoatId',
+                         'activeQuestId', 'activeQuestProgress',
+                         'posX', 'posY', 'posZ', 'yawDeg',
+                         'skinColorArgb', 'hairStyleName', 'hairColorArgb',
+                         'coatColorArgb', 'pantsColorArgb',
+                         'graphicsQualityName', 'cameraSensitivity', 'invertY', 'showFps',
+                         'updatedAt'
+                       ]);
+
+      allow delete: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+    }
+  }
+}

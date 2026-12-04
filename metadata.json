@@ -1,0 +1,6 @@
+{
+  "name": "Blox Seas V2",
+  "description": "3D open-world anime pirate RPG featuring Starter Island, third-person/first-person camera, real-time combat, NPC quests & shops, and RPG progression.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

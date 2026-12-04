@@ -1,0 +1,203 @@
+{
+  "entities": {
+    "CloudPlayerSave": {
+      "title": "CloudPlayerSave",
+      "description": "Persistent RPG progression, inventory, character customization, quest state, world position, and settings for a Blox Seas V2 player.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID owning this save record."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Player pirate display name."
+        },
+        "level": {
+          "type": "integer",
+          "description": "Current RPG level (starts at 1)."
+        },
+        "xp": {
+          "type": "integer",
+          "description": "Current experience points toward next level."
+        },
+        "beli": {
+          "type": "integer",
+          "description": "In-game pirate currency balance."
+        },
+        "health": {
+          "type": "number",
+          "description": "Current health points."
+        },
+        "energy": {
+          "type": "number",
+          "description": "Current energy points."
+        },
+        "statPoints": {
+          "type": "integer",
+          "description": "Unspent stat points earned on level-up."
+        },
+        "meleeStat": {
+          "type": "integer",
+          "description": "Allocated Melee stat level."
+        },
+        "defenseStat": {
+          "type": "integer",
+          "description": "Allocated Defense stat level."
+        },
+        "swordStat": {
+          "type": "integer",
+          "description": "Allocated Sword stat level."
+        },
+        "fruitStat": {
+          "type": "integer",
+          "description": "Allocated Blox Fruit stat level."
+        },
+        "ownedFruits": {
+          "type": "array",
+          "description": "Owned Blox Fruit IDs."
+        },
+        "equippedFruitId": {
+          "type": "string",
+          "description": "Optional currently equipped Blox Fruit ID."
+        },
+        "ownedSwords": {
+          "type": "array",
+          "description": "Owned Sword IDs."
+        },
+        "equippedSwordId": {
+          "type": "string",
+          "description": "Optional currently equipped Sword ID."
+        },
+        "ownedStyles": {
+          "type": "array",
+          "description": "Owned Fighting Style IDs."
+        },
+        "equippedStyleId": {
+          "type": "string",
+          "description": "Currently equipped Fighting Style ID."
+        },
+        "ownedBoats": {
+          "type": "array",
+          "description": "Owned Boat IDs."
+        },
+        "activeBoatId": {
+          "type": "string",
+          "description": "Optional active Boat ID."
+        },
+        "activeQuestId": {
+          "type": "string",
+          "description": "Optional active Quest ID."
+        },
+        "activeQuestProgress": {
+          "type": "integer",
+          "description": "Kill count progress for the active quest."
+        },
+        "posX": {
+          "type": "number",
+          "description": "Saved world X coordinate on Starter Island."
+        },
+        "posY": {
+          "type": "number",
+          "description": "Saved world Y coordinate."
+        },
+        "posZ": {
+          "type": "number",
+          "description": "Saved world Z coordinate on Starter Island."
+        },
+        "yawDeg": {
+          "type": "number",
+          "description": "Saved character facing yaw in degrees."
+        },
+        "skinColorArgb": {
+          "type": "integer",
+          "description": "Character skin ARGB color."
+        },
+        "hairStyleName": {
+          "type": "string",
+          "description": "Character hat or hair style enum name."
+        },
+        "hairColorArgb": {
+          "type": "integer",
+          "description": "Character hair ARGB color."
+        },
+        "coatColorArgb": {
+          "type": "integer",
+          "description": "Character pirate coat ARGB color."
+        },
+        "pantsColorArgb": {
+          "type": "integer",
+          "description": "Character pants ARGB color."
+        },
+        "graphicsQualityName": {
+          "type": "string",
+          "enum": ["LOW", "MEDIUM", "HIGH"],
+          "description": "Graphics quality preset."
+        },
+        "cameraSensitivity": {
+          "type": "number",
+          "description": "Camera orbit sensitivity multiplier."
+        },
+        "invertY": {
+          "type": "boolean",
+          "description": "Whether vertical camera look is inverted."
+        },
+        "showFps": {
+          "type": "boolean",
+          "description": "Whether FPS badge is shown on HUD."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when save was created (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest cloud save (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "level",
+        "xp",
+        "beli",
+        "health",
+        "energy",
+        "statPoints",
+        "meleeStat",
+        "defenseStat",
+        "swordStat",
+        "fruitStat",
+        "ownedFruits",
+        "ownedSwords",
+        "ownedStyles",
+        "equippedStyleId",
+        "ownedBoats",
+        "activeQuestProgress",
+        "posX",
+        "posY",
+        "posZ",
+        "yawDeg",
+        "skinColorArgb",
+        "hairStyleName",
+        "hairColorArgb",
+        "coatColorArgb",
+        "pantsColorArgb",
+        "graphicsQualityName",
+        "cameraSensitivity",
+        "invertY",
+        "showFps",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/players/{userId}": {
+      "schema": { "$ref": "#/entities/CloudPlayerSave" },
+      "description": "Per-user cloud save document storing Blox Seas V2 RPG progress, inventory, customization, and settings."
+    }
+  }
+}
